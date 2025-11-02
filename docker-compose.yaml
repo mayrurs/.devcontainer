@@ -1,0 +1,23 @@
+services:
+  python-dev:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: python-dev:latest
+    container_name: python-dev
+    command: zsh
+    stdin_open: true
+    tty: true
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ${HOME}/.container-cache:/home/.cache
+      - ${HOME}/.container-local:/home/.local
