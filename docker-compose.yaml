@@ -1,16 +1,12 @@
 services:
   python-dev:
-    build:
-      context: .
-      args:
-        UID: ${UID:-1000}
-        GID: ${GID:-1000}
-    image: python-dev:latest
+    build: .
     container_name: python-dev
-    command: zsh
-    stdin_open: true
     tty: true
-    ipc: host
+    stdin_open: true
+    working_dir: /home
+    user: "1000:1000"                # optional; matches ubuntu user
+    # GPU stanza if needed:
     deploy:
       resources:
         reservations:
@@ -19,5 +15,13 @@ services:
               count: all
               capabilities: [gpu]
     volumes:
-      - ${HOME}/.container-cache:/home/.cache
-      - ${HOME}/.container-local:/home/.local
+      # use named volumes (NOT bind mounts)
+      - devcontainer-cache:/home/.cache
+      - devcontainer-local:/home/.local
+
+volumes:
+  devcontainer-cache:
+    name: devcontainer-cache
+  devcontainer-local:
+    name: devcontainer-local
+
