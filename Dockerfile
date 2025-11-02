@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # Essentials + build tools for nvim-treesitter
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      git zsh curl ca-certificates xz-utils \
+      git zsh curl ca-certificates xz-utils openssh-client \
       build-essential cmake ninja-build pkg-config \
       unzip ripgrep fd-find \
   && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
@@ -45,6 +45,8 @@ RUN set -eux; \
 
 USER ${USER}
 WORKDIR /home
+
+RUN mkdir -p /home/.ssh && chmod 700 /home/.ssh
 
 # ---- Install Oh My Zsh (framework only, user keeps own configs) ----
 RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /home/.oh-my-zsh && \ 

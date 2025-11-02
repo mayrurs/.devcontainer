@@ -14,8 +14,11 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+    environment:
+      SSH_AUTH_SOCK: /ssh-agent
     volumes:
-      # use named volumes (NOT bind mounts)
+      - ${SSH_AUTH_SOCK}:/ssh-agent
+      - ${HOME}/.ssh/known_hosts:/home/.ssh/known_hosts:ro
       - devcontainer-cache:/home/.cache
       - devcontainer-local:/home/.local
 
