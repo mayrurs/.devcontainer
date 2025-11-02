@@ -19,6 +19,7 @@ services:
     volumes:
       - ${SSH_AUTH_SOCK}:/ssh-agent
       - ${HOME}/.ssh/known_hosts:/home/.ssh/known_hosts:ro
+      - ${HOME}/repos:/home/repos
       - devcontainer-cache:/home/.cache
       - devcontainer-local:/home/.local
 

@@ -36,12 +36,16 @@ RUN set -eux; \
 ARG USER=ubuntu
 ARG UID=1000
 
-# create user (or reuse if present)
+# create user with HOME=/home exactly (no /home/ubuntu)
 RUN set -eux; \
-    getent group "${USER}" >/dev/null || groupadd "${USER}"; \
-    id -u "${USER}" >/dev/null 2>&1 || useradd -m -d /home -s /bin/zsh -u "${UID}" -g "${USER}" "${USER}"; \
-    # ensure the directory exists and is owned by ubuntu
-    mkdir -p /home && chown -R ${UID}:${UID} /home
+    mkdir -p /home; \
+    if ! getent group "${USER}" >/dev/null; then groupadd "${USER}"; fi; \
+    if ! id -u "${USER}" >/dev/null 2>&1; then \
+        useradd -M -d /home -s /bin/zsh -u "${UID}" -g "${USER}" "${USER}"; \
+    fi; \
+    # ensure ownership and remove any stray /home/ubuntu from earlier cached layers
+    chown -R ${USER}:${USER} /home; \
+    rm -rf /home/${USER} || true
 
 USER ${USER}
 WORKDIR /home
@@ -49,7 +53,7 @@ WORKDIR /home
 RUN mkdir -p /home/.ssh && chmod 700 /home/.ssh
 
 # ---- Install Oh My Zsh (framework only, user keeps own configs) ----
-RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /home/.oh-my-zsh && \ 
+RUN git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git /home/.oh-my-zsh && \
     git clone --depth=1 https://github.com/romkatv/powerlevel10k.git /home/.oh-my-zsh/custom/themes/powerlevel10k
 
 # --- Clone your public dotfiles + LazyVim ---
@@ -63,23 +67,27 @@ ARG DOTFILES_REF="main"
 ARG LAZYVIM_REPO="mayrurs/lazy-vim"
 ARG LAZYVIM_REF="main"         
 
+# ---- Container configuration setup (dotfiles + LazyVim) ----
 RUN set -eux; \
+    mkdir -p /home/configuration; \
+    \
+    # --- Dotfiles ---
     curl -L "https://codeload.github.com/${DOTFILES_REPO}/tar.gz/refs/heads/${DOTFILES_REF}" -o /tmp/dotfiles.tar.gz; \
-    mkdir -p /home/repos/.dotfile; \
-    tar -xzf /tmp/dotfiles.tar.gz -C /home/repos/.dotfile --strip-components=1; \
+    mkdir -p /home/configuration/.dotfile; \
+    tar -xzf /tmp/dotfiles.tar.gz -C /home/configuration/.dotfile --strip-components=1; \
     rm -f /tmp/dotfiles.tar.gz; \
-    ln -sf /home/repos/.dotfile/.zshrc /home/.zshrc; \
-    ln -sf /home/repos/.dotfile/.tmux.conf /home/.tmux.conf || true; \
-    ln -sf /home/repos/.dotfile/.p10k.zsh /home/.p10k.zsh || true
+    \
+    ln -sf /home/configuration/.dotfile/.zshrc /home/.zshrc; \
+    [ -f /home/configuration/.dotfile/.tmux.conf ] && ln -sf /home/configuration/.dotfile/.tmux.conf /home/.tmux.conf || true; \
+    [ -f /home/configuration/.dotfile/.p10k.zsh ] && ln -sf /home/configuration/.dotfile/.p10k.zsh /home/.p10k.zsh || true; \
+    \
+    # --- LazyVim ---
+    curl -L "https://codeload.github.com/${LAZYVIM_REPO}/tar.gz/refs/heads/${LAZYVIM_REF}" -o /tmp/lazy-vim.tar.gz; \
+    mkdir -p /home/configuration/lazy-vim /home/.config; \
+    tar -xzf /tmp/lazy-vim.tar.gz -C /home/configuration/lazy-vim --strip-components=1; \
+    rm -f /tmp/lazy-vim.tar.gz; \
+    \
+    ln -sfn /home/configuration/lazy-vim /home/.config/nvim
 
-# LazyVim -> /home/repos/lazyvim, then link to ~/.config/nvim
-RUN set -eux; \
-    curl -L "https://codeload.github.com/${LAZYVIM_REPO}/tar.gz/refs/heads/${LAZYVIM_REF}" -o /tmp/lazyvim.tar.gz; \
-    mkdir -p /home/repos/lazyvim /home/.config; \
-    tar -xzf /tmp/lazyvim.tar.gz -C /home/repos/lazyvim --strip-components=1; \
-    rm -f /tmp/lazyvim.tar.gz; \
-    ln -sf /home/repos/lazyvim /home/.config/nvim
-
-# Default shell
 CMD ["zsh", "-l"]
 
