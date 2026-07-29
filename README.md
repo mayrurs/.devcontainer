@@ -1,10 +1,28 @@
-# Configuration guide 
+# GitHub Codespaces template
 
-## Setup docker volumes for cache 
+This folder now contains a starter devcontainer for Python and React development with:
 
-`docker volume create devcontainer-local`   
-`docker volume create devcontainer-cache`   
+- Python 3.13
+- Node.js LTS and npm for React/Vite projects
+- zsh and tmux
+- Neovim in the terminal
 
-Set proper permissionss
-`docker run --rm -v devcontainer-local:/v busybox sh -c 'chown -R 1000:1000 /v'`
-`docker run --rm -v devcontainer-cache:/v busybox sh -c 'chown -R 1000:1000 /v'`
+## Use with GitHub Codespaces
+
+1. Open this repository in GitHub Codespaces.
+2. Wait for the container to build.
+3. Start coding in a shell with zsh, tmux, and Neovim available.
+
+## Local Docker usage
+
+You can also run the environment locally with Docker Compose:
+
+```bash
+docker compose up -d --build
+``` 
+
+Then connect to the container shell with:
+
+```bash
+docker compose exec dev zsh
+```

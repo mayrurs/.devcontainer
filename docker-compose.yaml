@@ -1,31 +1,13 @@
 services:
-  python-dev:
-    build: .
-    container_name: python-dev
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /workspaces/.devcontainer
+    user: vscode
     tty: true
     stdin_open: true
-    working_dir: /home
-    user: "1000:1000"                # optional; matches ubuntu user
-    # GPU stanza if needed:
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    environment:
-      SSH_AUTH_SOCK: /ssh-agent
     volumes:
-      - ${SSH_AUTH_SOCK}:/ssh-agent
-      - ${HOME}/.ssh/known_hosts:/home/.ssh/known_hosts:ro
-      - ${HOME}/repos:/home/repos
-      - devcontainer-cache:/home/.cache
-      - devcontainer-local:/home/.local
-
-volumes:
-  devcontainer-cache:
-    name: devcontainer-cache
-  devcontainer-local:
-    name: devcontainer-local
+      - ..:/workspaces/.devcontainer
+    command: sleep infinity
 
