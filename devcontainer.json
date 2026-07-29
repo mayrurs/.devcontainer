@@ -1,0 +1,29 @@
+{
+  "name": "python-react-codespaces",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "SHELL": "/bin/zsh"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh"
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-azuretools.vscode-docker",
+        "ms-vscode-remote.remote-containers",
+        "ms-vscode.vscode-typescript-next",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "eamodio.gitlens",
+        "GitHub.copilot"
+      ]
+    }
+  },
+  "postCreateCommand": "echo '\n🚀 Dev environment ready. Try: gh auth login, tmux new -s dev, or nvim\n' && python --version && node --version && gh --version | head -n 1 && nvim --version | head -n 1 && copilot --version || true"
+}
